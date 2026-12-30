@@ -114,3 +114,39 @@ target_compile_definitions(LoopSource PRIVATE LOOP_GIT_REV="${LOOP_GIT_REV}")
 target_link_options(LoopSource PRIVATE -Wl,-Map=LoopSource.map -u _printf_float)
 target_link_libraries(LoopSource stm32cubemx STM32_Drivers ${TOOLCHAIN_LINK_LIBRARIES})
 set_target_properties(LoopSource PROPERTIES ADDITIONAL_CLEAN_FILES LoopSource.map)
+
+# ---------------------------------------------------------------------------
+# T19: the third image. The clamp as the E electrode on a floating board
+# (docs/t19/t19.md). It takes the OPAMP2 code from Loop/ and has its own main,
+# ADC code and flash log in T19/. The log is in flash bank 2 (0x08080000), the
+# waveforms from 0x08040000: the program must stay below 256 KB.
+# ---------------------------------------------------------------------------
+add_executable(T19)
+target_sources(T19 PRIVATE
+    T19/Src/main.cpp
+    T19/Src/acq.cpp
+    T19/Src/dft.cpp
+    T19/Src/flog.cpp
+    T19/Src/wave.cpp
+    T19/Src/rec.cpp
+    T19/Src/text.cpp
+    T19/Src/utc.cpp
+    T19/Src/sd.cpp
+    T19/Src/sd_port.cpp
+    T19/Src/diskio.cpp
+    T19/Src/card.cpp
+    T19/Src/dht.cpp
+    Middlewares/FatFs/ff.c
+    Loop/Src/pga.cpp
+    Core/Src/clock.cpp
+    T19/Src/it.cpp
+    Core/Src/stm32l4xx_hal_msp.c
+    Core/Src/sysmem.c
+    Core/Src/syscalls.c
+    startup_stm32l476xx.s
+)
+target_include_directories(T19 PRIVATE T19/Inc Loop/Inc Middlewares/FatFs)
+target_compile_definitions(T19 PRIVATE LOOP_GIT_REV="${LOOP_GIT_REV}")
+target_link_options(T19 PRIVATE -Wl,-Map=T19.map -u _printf_float)
+target_link_libraries(T19 stm32cubemx STM32_Drivers ${TOOLCHAIN_LINK_LIBRARIES})
+set_target_properties(T19 PROPERTIES ADDITIONAL_CLEAN_FILES T19.map)
